@@ -1,0 +1,186 @@
+# API Reference
+
+APIs **actually called** from the frontend (`src/`). Canonical endpoint constants: [`src/constants/api.ts`](../src/constants/api.ts).
+
+## Configuration
+
+| Variable | Purpose |
+|----------|---------|
+| `PUBLIC_BACKEND_BASE_URL` | Base URL for backend REST |
+| `PUBLIC_MAPBOX_ACCESS_TOKEN` | Mapbox maps & isochrone |
+| `PUBLIC_MAPBOX_USERNAME` | Mapbox username |
+| `PUBLIC_GOOGLE_MAPS_API_KEY` | Geocoding, Street View, embeds |
+
+Paths below are relative to `PUBLIC_BACKEND_BASE_URL`. Protected calls send `Authorization: Bearer <authToken>` via [`src/services/apiClient.ts`](../src/services/apiClient.ts).
+
+---
+
+## Backend API (REST)
+
+### Authentication & user
+
+| Endpoint | Method | Constant | Service / usage |
+|----------|--------|----------|-----------------|
+| `/user/signin` | POST | `SIGN_IN` | [`pages/api/auth/signin.ts`](../src/pages/api/auth/signin.ts) |
+| `/user/signup` | POST | `SIGN_UP` | [`pages/signup/_services/signup.ts`](../src/pages/signup/_services/signup.ts) |
+| `/user/verify` | POST | `VERIFY_USER` | [`pages/verify/_services/verify.ts`](../src/pages/verify/_services/verify.ts) |
+| `/user/resend-verification` | POST | `RESEND_VERIFICATION` | [`pages/verify/_services/verify.ts`](../src/pages/verify/_services/verify.ts) |
+| `/user/forgot-password` | POST | `FORGOT_PASSWORD` | [`services/forgotPassword.ts`](../src/services/forgotPassword.ts) |
+| `/user/confirm-password-update` | POST | `RESET_PASSWORD` | [`services/forgotPasswordVerify.ts`](../src/services/forgotPasswordVerify.ts) |
+| `/user/profile` | POST | `PROFILE` | [`services/updateUserProfile.ts`](../src/services/updateUserProfile.ts) |
+| `/user/getuser` | GET | `USER_DETAILS` | [`services/getUser.ts`](../src/services/getUser.ts) |
+| `/user/settings/` | GET | `USER_SETTINGS` | [`services/userSettings.ts`](../src/services/userSettings.ts) |
+| `/user/settings/` | POST | `USER_SETTINGS` | Create setting |
+| `/user/settings/{id}` | PUT | `USER_SETTINGS` | Update setting |
+| `/user/questionare/` | GET/POST/PUT | `QUESTIONNAIRE` | [`pages/questionnaire/_services/questionnaire.ts`](../src/pages/questionnaire/_services/questionnaire.ts) |
+
+### Properties & market
+
+| Endpoint | Method | Constant | Service / usage |
+|----------|--------|----------|-----------------|
+| `/property` | POST | `PROPERTIES` | [`services/properties.ts`](../src/services/properties.ts) — lookup by lat/lng |
+| `/property/marketinfo` | GET | — | [`pages/[city]/[reportId]/_services/propertyMarket.ts`](../src/pages/[city]/[reportId]/_services/propertyMarket.ts) |
+| `/property/traffic` | GET | `PROPERTY_TRAFFIC_INFO` | [`pages/[city]/[reportId]/_services/trafficInfo.ts`](../src/pages/[city]/[reportId]/_services/trafficInfo.ts) |
+| `/property/requestinfo` | POST | `REQUEST_INFO` | [`services/requestInfo.ts`](../src/services/requestInfo.ts) |
+| `/property/requested` | GET | `REQESTED_PROPERTIES` | [`services/requestedProperties.ts`](../src/services/requestedProperties.ts) |
+| `/property/userproperty` | GET | `USER_PROPERTY` | [`services/getUserProperties.ts`](../src/services/getUserProperties.ts) |
+| `/property/userproperty` | PUT | `USER_PROPERTY` | [`services/shortlistProperty.ts`](../src/services/shortlistProperty.ts) |
+| `/property/commercial-growth` | GET | `COMMERCIAL_GROWTH` | [`pages/[city]/[reportId]/_services/commercialGrowth.ts`](../src/pages/[city]/[reportId]/_services/commercialGrowth.ts) |
+| `/property/save` | POST | `PORTFOLIO_SAVE` | [`map/.../portfolioFiles.ts`](../src/pages/[city]/map/_components/portfolio/_services/portfolioFiles.ts) |
+| `/property/remove` | DELETE | `PORTFOLIO_REMOVE` | Remove property from folder |
+| `/layers/property-layer` | GET | `PROPERTY_LAYER` | [`services/properties.ts`](../src/services/properties.ts) |
+| `/market/propertytypes` | GET | `PROPERTY_TYPE` | [`services/getPropertyType.ts`](../src/services/getPropertyType.ts) |
+| `/market/listing/filter` | POST | `MARKET_LISTINGS` | [`modules/marketSearch/_services/getMarketListings.ts`](../src/modules/marketSearch/_services/getMarketListings.ts) |
+
+### POIs, brands & spending
+
+| Endpoint | Method | Constant | Service / usage |
+|----------|--------|----------|-----------------|
+| `/searchbrands` | GET | `SEARCH_BRANDS` | [`pages/questionnaire/_services/getBrands.ts`](../src/pages/questionnaire/_services/getBrands.ts) |
+| `/brands` | POST | `BRANDS` | [`pages/[city]/[reportId]/_services/brands.ts`](../src/pages/[city]/[reportId]/_services/brands.ts) |
+| `/pois/business_categories` | GET | `GET_BUSINESS_CATEGORIES` | [`components/PoiModal/_services/getBusinessCategories.ts`](../src/components/PoiModal/_services/getBusinessCategories.ts) |
+| `/pois/hierarchy` | GET | `POI_HIERARCHY` | [`services/getPoiHierarchy.ts`](../src/services/getPoiHierarchy.ts) |
+| `/pois/attractor_business_map` | GET | `ATRRACTORS` | [`pages/questionnaire/_services/getAttractors.ts`](../src/pages/questionnaire/_services/getAttractors.ts) |
+| `/spending/hierarchy` | GET | `SPENDING_HIERARCHY` | [`components/SpendingModal/_services/getSpendingHierarchy.ts`](../src/components/SpendingModal/_services/getSpendingHierarchy.ts) |
+
+### Portfolio
+
+| Endpoint | Method | Constant | Service / usage |
+|----------|--------|----------|-----------------|
+| `/portfolio/folders/list` | GET | `PORTFOLIO_FOLDERS` | List folders |
+| `/portfolio/folders/` | GET | `PORTFOLIO_FOLDERS_RECENT` | Recent folders |
+| `/portfolio/folders/create` | POST | `PORTFOLIO_FOLDER_CREATE` | Create folder |
+| `/portfolio/folders/{folder_id}` | GET | `PORTFOLIO_FOLDER_DETAIL` | Folder items |
+| `/portfolio/folders/{folder_id}` | PUT | `PORTFOLIO_FOLDER_DETAIL` | Update folder metadata (`?tag=folder`) |
+| `/portfolio/folders/{folder_id}` | DELETE | `PORTFOLIO_FOLDER_DETAIL` | Delete folder |
+| `/portfolio/folders/{folder_id}/property` | POST | `PORTFOLIO_FOLDER_ADD_PROPERTY` | Add property |
+| `/portfolio/folders/{folder_id}/analysis` | POST | `PORTFOLIO_ADD_ANALYSIS` | Save analysis |
+| `/portfolio/folders/transfer` | POST | `PORTFOLIO_FOLDER_TRANSFER` | Transfer between folders |
+| `/portfolio/location` | POST | `PORTFOLIO_LOCATION` | Add single location |
+| `/portfolio/location` | PUT | `PORTOFOLIO_LOCATION` | Bulk table edits (typo constant, same path) |
+| `/portfolio/upload-csv` | POST | `PORTFOLIO_UPLOAD_CSV` | CSV upload |
+| `/portfolio/attachments/validate-csv` | POST | `PORTFOLIO_VALIDATE_CSV` | Validate CSV |
+| `/portfolio/attachments/property` | POST | `PORTFOLIO_ATTACHMENT_PROPERTY` | Attach property |
+| `/portfolio/attachments/{attachment_id}` | DELETE | `PORTFOLIO_ATTACHMENT_DELETE` | Remove attachment |
+| `/portfolio/schema/{folder_id}` | GET | `TABLE_SCHEMAS` | Table schema |
+| `/portfolio/schema/custom-column` | POST | `CREATE_COLUMN` | Create custom column |
+| `/portfolio/schema/custom-column/{id}` | PUT | `CREATE_COLUMN` | Update custom column |
+| `/portfolio/schema/custom-column/{id}` | DELETE | `CREATE_COLUMN` | Delete custom column |
+
+### Area analysis
+
+| Endpoint | Method | Constant | Service / usage |
+|----------|--------|----------|-----------------|
+| `/area-analysis/traffic-summary` | POST | `TRAFFIC_SUMMARY` | [`modules/areaSearch/_services/trafficService.ts`](../src/modules/areaSearch/_services/trafficService.ts) |
+| `/area-analysis/traffic-patterns` | POST | `TRAFFIC_PATTERNS` | Traffic patterns |
+| `/area-analysis/poisdata` | POST | `POI_DATA` | [`modules/areaSearch/_services/poiService.ts`](../src/modules/areaSearch/_services/poiService.ts) |
+| `/area-analysis/pois-bucket-distribution` | POST | `POI_BUCKET_DISTRIBUTION` | [`modules/areaSearch/_services/poiBucketDistribution.ts`](../src/modules/areaSearch/_services/poiBucketDistribution.ts) |
+| `/area-analysis/demographics` | POST | `DEMOGRAPHICS_ANALYSIS` | [`modules/areaSearch/_services/demographicService.ts`](../src/modules/areaSearch/_services/demographicService.ts) |
+| `/area-analysis/spending-info` | POST | `SPENDING_INFO` | [`modules/areaSearch/_services/householdSpendingService.ts`](../src/modules/areaSearch/_services/householdSpendingService.ts) |
+| `/area-analysis/index-scores-average` | POST | `SITE_SCORE` | [`modules/areaSearch/_services/siteScoreService.ts`](../src/modules/areaSearch/_services/siteScoreService.ts) |
+| `/area-analysis/export` | POST | `DOWNLOAD_XLSX` | [`pages/[city]/[reportId]/_services/downloadXslx.ts`](../src/pages/[city]/[reportId]/_services/downloadXslx.ts) |
+
+### Layers & search
+
+| Endpoint | Method | Constant | Service / usage |
+|----------|--------|----------|-----------------|
+| `/layers/layer-config` | GET | `LAYER_CONFIG` | [`modules/search/.../getSavedFilters.ts`](../src/modules/search/_components/layers/_services/getSavedFilters.ts) |
+| `/layers/layer-config` | POST | `LAYER_CONFIG` | Save filters |
+| `/layers/layer-config` | PUT | `LAYER_CONFIG` | Update filters |
+| `/layers/layer-config` | DELETE | `LAYER_CONFIG` | Delete by `?name=` |
+| `/layers/insert-polygon-data` | POST | `SAVE_POLYGON` | [`modules/search/.../savePolygon.ts`](../src/modules/search/_components/layers/_services/savePolygon.ts) |
+| `/savesearch/` | POST | `SAVE_SEARCH` | [`modules/search/_services/saveSearch.ts`](../src/modules/search/_services/saveSearch.ts) |
+| `/savesearch/` | GET | `SAVE_SEARCH` | Load saved search |
+
+### Location & rules
+
+| Endpoint | Method | Constant | Service / usage |
+|----------|--------|----------|-----------------|
+| `/municipalities` | GET | `MUNICIPALITIES` | [`modules/marketSearch/_services/getMuncipalities.ts`](../src/modules/marketSearch/_services/getMuncipalities.ts) |
+| `/municipalities` | POST | `MUNICIPALITIES` | [`services/getLocationNames.ts`](../src/services/getLocationNames.ts) |
+| `/rules/evaluate` | POST | `FEATURE_AVAILIBILITY` | [`services/getFeatureAvailibilty.ts`](../src/services/getFeatureAvailibilty.ts) |
+| `/rules/{feature_id}` | GET | `FEATURE_RULES` | Feature rules |
+| `/rules/cities` | GET | `CITIES` | [`services/getCities.ts`](../src/services/getCities.ts) |
+
+### Cache, index & platform
+
+| Endpoint | Method | Constant | Service / usage |
+|----------|--------|----------|-----------------|
+| `/cache/get` | GET | `CACHE_GET` | [`services/caching.ts`](../src/services/caching.ts) |
+| `/cache/set` | POST | `CACHE_SET` | Report state, etc. |
+| `/cache/del` | GET | `CACHE_DEL` | Delete key |
+| `/cache/update_ttl` | PUT | `CACHE_UPDATE_TTL` | Update TTL |
+| `/index/user-request` | GET | `USER_REQUEST` | [`services/requestForService.ts`](../src/services/requestForService.ts) |
+| `/index/user-request` | POST | `USER_REQUEST` | Create request |
+| `/index/user-request/{id}` | DELETE | `USER_REQUEST` | Delete request |
+| `/index/user-request/parameter` | PUT | `USER_REQUEST_UPDATE` | Update request |
+| `/index/status` | GET | `INDEX_CALC_STATUS` | [`services/getIndexCalcStatus.ts`](../src/services/getIndexCalcStatus.ts) |
+| `/settings/name/{setting_name}` | GET | `PLATFORM_SETTINGS` | [`services/platformSettings.ts`](../src/services/platformSettings.ts) |
+
+---
+
+## Frontend routes (Astro)
+
+| Route | Method | Purpose |
+|-------|--------|---------|
+| `/api/auth/signin` | POST | Proxy login → `SIGN_IN`, sets `authToken` cookie |
+| `/api/auth/signout` | POST | Clears auth cookie |
+| `/api/report/save-state` | POST | Cache report state (`CACHE_SET` via Redis helper) |
+| `/api/report/update-ttl` | POST | Update cache TTL (`CACHE_UPDATE_TTL`) |
+| `/api/proxy-image` | GET | Image proxy for CORS ([`generalConstants.ts`](../src/constants/generalConstants.ts)) |
+
+---
+
+## Third-party APIs (in use)
+
+| Provider | URL / pattern | Used for |
+|----------|---------------|----------|
+| Mapbox | `mapbox://styles/...` | Map rendering |
+| Mapbox | `https://api.mapbox.com/isochrone/v1/mapbox/...` | Isochrone polygons |
+| Google | `https://maps.googleapis.com/maps/api/geocode/json` | Address ↔ coordinates |
+| Google | `https://maps.googleapis.com/maps/api/streetview` | Street View thumbnails |
+| Google | `https://www.google.com/maps/embed/v1/streetview` | Embedded Street View |
+| Blackprint GeoServer | `https://layer.blackprint.ai/geoserver/Blackprint/` | WMS/WFS map layers |
+| Fused.io | `https://www.fused.io/server/v1/realtime-shared/.../tiles/{z}/{x}/{y}` | Report vector tiles |
+| GCS / S3 | `storage.googleapis.com/blackprint-assets`, `blackprint-assets.s3...` | Static SVG/POI icons |
+
+---
+
+## Not used (safe to ignore / cleanup candidates)
+
+These appear in the repo but have **no callers** in `src/`:
+
+| Item | Notes |
+|------|--------|
+| `/properties/municipality_search/` | Defined in `api.ts` as first `MUNICIPALITIES`; overridden by `/municipalities` — never called |
+| `/property/demographic` | [`demographic.ts`](../src/pages/[city]/[reportId]/_services/demographic.ts) exports `getDemographicData` but nothing imports it; reports use `/area-analysis/demographics` instead |
+| `/property/folders/{id}` DELETE | Only in [`src/services/portfolioFiles.ts`](../src/services/portfolioFiles.ts), which is not imported anywhere |
+| `updatePortfolioFile` (PUT `/portfolio/folders/list/{id}`) | Defined in portfolio `portfolioFiles.ts` but never called; folder updates use `PORTFOLIO_FOLDER_DETAIL` |
+
+---
+
+## Maintenance
+
+- Add new backend paths to `ENDPOINTS_DATA` in `api.ts`, then update this doc.
+- Remove rows from **Not used** when dead code is deleted.
+- Auth: 401 on protected routes triggers client sign-out.
